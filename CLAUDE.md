@@ -26,8 +26,11 @@ internal dashboards. New UI should feel like it belongs next to that sign-in pan
   work without `dark:` variants. Auth pages pin `data-theme="light"` and always stay light.
 - **App shell:** off-white (or night-mode) content area under a dark `night` navigation bar with
   `text-cream` links and the theme toggle.
-- **Type:** `font-display` (Fraunces) for headings, light/normal weight · body is Plus Jakarta Sans ·
-  `font-mono` (JetBrains Mono) for small uppercase tracked labels (`text-[11px] tracking-[0.16em] uppercase`).
+- **Type:** Lato across the app: body Regular, `font-display` headings Bold (forced by a rule in
+  `globals.css`) · `font-mono` (JetBrains Mono) for small uppercase tracked labels
+  (`text-[11px] tracking-[0.16em] uppercase`). **Exception:** the auth pages keep their original type
+  (Plus Jakarta Sans body, Fraunces headings at their class weights) through `.auth-type` on the
+  auth layout. The owner wants them left unchanged.
 - **Signature details:** hard offset shadows instead of soft blur (panel: `shadow-[8px_8px_0_0_var(--teal)]`,
   buttons: `shadow-[3px_3px_0_0_var(--ink)]` that press flat on `active:`), small radii (`rounded-[3px]` controls,
   `rounded-md` panels), left-border notices, underline links with a `sunset` decoration.

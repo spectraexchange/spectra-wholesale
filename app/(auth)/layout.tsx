@@ -4,7 +4,7 @@ import { AuroraSky } from "@/components/aurora-sky";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     // Auth pages always use the cream panel, even in night mode.
-    <main data-theme="light" className="relative isolate flex min-h-dvh flex-col bg-night lg:flex-row lg:items-center">
+    <main data-theme="light" className="auth-type relative isolate flex min-h-dvh flex-col bg-night lg:flex-row lg:items-center">
       <AuroraSky className="absolute inset-0 -z-10" />
 
       <div className="flex flex-1 flex-col justify-between gap-10 px-6 pt-8 pb-10 sm:px-10 lg:sticky lg:top-0 lg:h-dvh lg:self-start lg:py-12 lg:pl-16">

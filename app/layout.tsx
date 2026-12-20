@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
-import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Fraunces, JetBrains_Mono, Lato, Plus_Jakarta_Sans } from "next/font/google";
 import { ErrorReporter } from "@/components/error-reporter";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
+
+// Lato is the app's type. Jakarta and Fraunces stay for the sign-in pages only
+// (scoped by .auth-type in globals.css).
+const lato = Lato({
+  variable: "--font-lato",
+  subsets: ["latin"],
+  weight: ["400", "700", "900"],
+});
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -51,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       // The theme script sets data-theme before hydration
       suppressHydrationWarning
-      className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable} h-full antialiased`}
+      className={`${lato.variable} ${jakarta.variable} ${fraunces.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <head>
         {/* Must be a raw inline <script> so it runs before first paint. next/script's

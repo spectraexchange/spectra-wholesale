@@ -90,8 +90,9 @@
   --color-indica: var(--indica);
   --color-hybrid: var(--hybrid);
   --color-sativa: var(--sativa);
-  --font-sans: var(--font-jakarta);
-  --font-display: var(--font-fraunces);
+  /* Indirect so the sign-in pages can swap them back (see .auth-type) */
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
   --font-mono: var(--font-jetbrains);
 }
 
@@ -101,10 +102,33 @@
   color: var(--ink);
 }
 
+/* App type: Lato everywhere, headings in Bold. Unlayered, so it outranks the
+   font-light/font-normal utilities that headings still carry for the sign-in pages. */
+:root {
+  --font-body: var(--font-lato);
+  --font-heading: var(--font-lato);
+}
+
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+.font-display {
+  font-weight: 700;
+}
+
+/* Sign-in pages (app/(auth)/layout.tsx) keep their original type: Plus Jakarta
+   Sans body, Fraunces headings at the weights in their classes. */
+.auth-type {
+  --font-body: var(--font-jakarta);
+  --font-heading: var(--font-fraunces);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+.auth-type .font-display {
+  font-weight: revert-layer;
 }
 
 /* Invoices print on plain paper with the browser's own margins */
