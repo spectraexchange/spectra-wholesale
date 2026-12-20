@@ -6,6 +6,7 @@ import { CATEGORIES, categoryLabel, formatMoney, subCategoryLabel, unitLabel } f
 import { AddToCart } from "../add-to-cart";
 import { catalogQuery, toCatalogProduct, type CatalogProduct } from "../catalog";
 import { requireBuyer } from "@/lib/auth";
+import { createServiceClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Browse · Spectra Wholesale" };
 
@@ -43,6 +44,40 @@ export default async function BrowsePage({ searchParams }: PageProps<"/buyer/bro
 
   const presentCategories = CATEGORIES.filter((c) => all.some((p) => p.category === c.value));
   const store = vendorId ? vendors.find((v) => v.id === vendorId) : undefined;
+
+  // Contact details vendors keep in Account (it tells them buyers see these). `store` only
+  // exists for an active, approved vendor with live products, so no one else is exposed.
+  const { data: contact } = store
+    ? await createServiceClient()
+        .from("companies")
+        .select("phone, email, address, city, zip, license_number")
+        .eq("id", store.id)
+        .eq("type", "seller")
+        .maybeSingle()
+    : { data: null };
+  const contactLink = "underline decoration-sunset underline-offset-4 hover:text-sunset";
+  const contactRows: [string, React.ReactNode][] = contact
+    ? [
+        [
+          "Phone",
+          contact.phone && (
+            <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`} className={contactLink}>
+              {contact.phone}
+            </a>
+          ),
+        ],
+        [
+          "Email",
+          contact.email && (
+            <a href={`mailto:${contact.email}`} className={`break-all ${contactLink}`}>
+              {contact.email}
+            </a>
+          ),
+        ],
+        ["Address", [contact.address, [contact.city, contact.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")],
+        ["License #", contact.license_number && <span className="font-mono">{contact.license_number}</span>],
+      ]
+    : [];
 
   return (
     <>
@@ -91,20 +126,38 @@ export default async function BrowsePage({ searchParams }: PageProps<"/buyer/bro
 
       {/* Filtering by one vendor shows their storefront */}
       {store && (
-        <div className="mt-10 flex items-center gap-5 border-y border-line py-5">
-          <VendorLogo name={store.name} logoUrl={store.logo_url} size="lg" />
-          <div className="min-w-0">
-            <p className="font-mono text-[11px] tracking-[0.16em] text-ink-soft uppercase">
-              Vendor{store.city && <> &middot; {store.city}</>}
-            </p>
-            <h2 className="mt-1 truncate font-display text-3xl">{store.name}</h2>
-            <p className="mt-1 text-[13px] text-ink-soft">
-              {all.filter((p) => p.vendor.id === store.id).length} products &middot;{" "}
-              <Link href={href({ vendor: "" })} className="underline underline-offset-4 hover:text-sunset">
-                All vendors
-              </Link>
-            </p>
+        <div className="mt-10 grid gap-x-12 gap-y-6 border-y border-line py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+          <div className="flex items-center gap-5">
+            <VendorLogo name={store.name} logoUrl={store.logo_url} size="lg" />
+            <div className="min-w-0">
+              <p className="font-mono text-[11px] tracking-[0.16em] text-ink-soft uppercase">
+                Vendor{store.city && <> &middot; {store.city}</>}
+              </p>
+              <h2 className="mt-1 truncate font-display text-3xl">{store.name}</h2>
+              <p className="mt-1 text-[13px] text-ink-soft">
+                {all.filter((p) => p.vendor.id === store.id).length} products &middot;{" "}
+                <Link href={href({ vendor: "" })} className="underline underline-offset-4 hover:text-sunset">
+                  All vendors
+                </Link>
+              </p>
+            </div>
           </div>
+
+          {contactRows.some(([, value]) => value) && (
+            <div>
+              <h3 className="font-mono text-[11px] tracking-[0.16em] text-ink-soft uppercase">Contact</h3>
+              <dl className="mt-2 divide-y divide-line border-t border-line">
+                {contactRows
+                  .filter(([, value]) => value)
+                  .map(([label, value]) => (
+                    <div key={label} className="grid grid-cols-[6.5rem_1fr] gap-4 py-2 text-[15px]">
+                      <dt className="font-mono text-[11px] leading-6 tracking-[0.14em] text-ink-soft uppercase">{label}</dt>
+                      <dd className="min-w-0">{value}</dd>
+                    </div>
+                  ))}
+              </dl>
+            </div>
+          )}
         </div>
       )}
 

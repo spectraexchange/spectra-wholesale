@@ -43,13 +43,15 @@ export default async function BuyerProductPage({ params }: PageProps<"/buyer/pro
         )}
 
         <div>
+          {/* Opens the vendor's storefront, which shows their contact details */}
           <Link
             href={`/buyer/browse?vendor=${p.vendor.id}`}
+            title={`${p.vendor.name}: contact and products`}
             className="inline-flex items-center gap-3 font-mono text-[11px] tracking-[0.18em] text-ink-soft uppercase hover:text-sunset"
           >
             <VendorLogo name={p.vendor.name} logoUrl={p.vendor.logo_url} size="sm" />
             <span>
-              {p.vendor.name}
+              <span className="underline decoration-sunset underline-offset-4">{p.vendor.name}</span>
               {p.vendor.city && <> &middot; {p.vendor.city}</>}
             </span>
           </Link>
