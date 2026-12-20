@@ -10,9 +10,20 @@ const TONE: Record<string, string> = {
 
 // Strain type + THC, shown wherever a product is listed. Pure strains get a
 // filled tag, hybrids an outlined one in the dominant side's color.
-export function StrainInfo({ strain, thc, size = "sm" }: { strain: string; thc: number | null; size?: "sm" | "lg" }) {
+export function StrainInfo({
+  strain,
+  thc,
+  thcMg = null,
+  size = "sm",
+}: {
+  strain: string;
+  thc: number | null;
+  thcMg?: number | null;
+  size?: "sm" | "lg";
+}) {
   const tone = TONE[strain];
-  if (!tone && thc === null) return null;
+  const amounts = [thc !== null && `${thc}%`, thcMg !== null && `${thcMg} mg`].filter(Boolean).join(" · ");
+  if (!tone && !amounts) return null;
   const text = size === "lg" ? "text-[12px] px-2 py-1" : "text-[10px] px-1.5 py-0.5";
 
   return (
@@ -22,9 +33,9 @@ export function StrainInfo({ strain, thc, size = "sm" }: { strain: string; thc: 
           {strainLabel(strain)}
         </span>
       )}
-      {thc !== null && (
+      {amounts && (
         <span className={`font-mono whitespace-nowrap ${size === "lg" ? "text-[15px]" : "text-[13px]"}`}>
-          {thc}% <span className="text-ink-soft">THC</span>
+          {amounts} <span className="text-ink-soft">THC</span>
         </span>
       )}
     </span>

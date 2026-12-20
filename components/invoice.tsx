@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { categoryLabel, formatMoney, strainLabel, subCategoryLabel, unitLabel } from "@/lib/catalog";
+import { categoryLabel, formatMoney, formatThc, strainLabel, subCategoryLabel, unitLabel } from "@/lib/catalog";
 import type { InvoiceTemplate } from "@/lib/invoice-templates";
 import { ORDER_STATUSES, discountAmount, formatDeliveryDate, type Order, type OrderItem } from "@/lib/orders";
 
@@ -15,7 +15,7 @@ type Party = {
 };
 
 export type InvoiceData = Order & {
-  items: (OrderItem & { product: { thc_percentage: number | null; sub_category: string | null; strain_type: string | null } | null })[];
+  items: (OrderItem & { product: { thc_percentage: number | null; thc_mg?: number | null; sub_category: string | null; strain_type: string | null } | null })[];
   buyer: Party & { receiving_hours: string | null };
   seller: Party & {
     logo_url: string | null;
@@ -27,7 +27,7 @@ export type InvoiceData = Order & {
 };
 
 const PARTY = "id, name, address, city, zip, phone, email, license_number";
-export const INVOICE_SELECT = `*, items:order_items(*, product:products(thc_percentage, sub_category, strain_type)), buyer:companies!orders_buyer_company_id_fkey(${PARTY}, receiving_hours), seller:companies!orders_seller_company_id_fkey(${PARTY}, logo_url, invoice_payable_to, invoice_terms, invoice_turnaround, invoice_payment_terms)`;
+export const INVOICE_SELECT = `*, items:order_items(*, product:products(thc_percentage, thc_mg, sub_category, strain_type)), buyer:companies!orders_buyer_company_id_fkey(${PARTY}, receiving_hours), seller:companies!orders_seller_company_id_fkey(${PARTY}, logo_url, invoice_payable_to, invoice_terms, invoice_turnaround, invoice_payment_terms)`;
 
 const issued = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Anchorage" });
 const paidOn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Anchorage" });
@@ -147,12 +147,12 @@ export function Invoice({ invoice: o, template: t }: { invoice: InvoiceData; tem
                     <p className="text-[14px] font-medium">{item.product_name}</p>
                     <p className="mt-0.5 text-[12px] text-ink-soft">{kind.join(" · ")}</p>
                     <p className="mt-0.5 font-mono text-[11px] text-ink-soft sm:hidden print:hidden">
-                      {[item.sku, p?.thc_percentage != null && `${p.thc_percentage}% THC`].filter(Boolean).join(" · ")}
+                      {[item.sku, formatThc(p?.thc_percentage, p?.thc_mg)].filter(Boolean).join(" · ")}
                     </p>
                   </td>
                   <td className="hidden py-3 pr-4 font-mono text-[12px] sm:table-cell print:table-cell">
                     <span className="block">{item.sku ?? "—"}</span>
-                    {p?.thc_percentage != null && <span className="block text-ink-soft">{p.thc_percentage}% THC</span>}
+                    {formatThc(p?.thc_percentage, p?.thc_mg) && <span className="block text-ink-soft">{formatThc(p?.thc_percentage, p?.thc_mg)}</span>}
                   </td>
                   <td className="py-3 pr-4 text-right whitespace-nowrap">
                     <span className="font-mono text-[14px]">{item.quantity}</span>

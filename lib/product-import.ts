@@ -1,5 +1,5 @@
 import { CATEGORIES, CONTAINER_TYPES, SUB_CATEGORIES, UNITS, type Category, type Product } from "@/lib/catalog";
-import { roundPrice, validateProduct, type ProductFields } from "@/lib/product-rules";
+import { THC_REQUIRED, roundPrice, validateProduct, type ProductFields } from "@/lib/product-rules";
 
 // Spreadsheet import, shared by the browser preview and the server action so the
 // preview shows exactly what will be saved. Column names cover Spectra's template
@@ -14,6 +14,8 @@ export const IMPORT_FIELDS: { key: ImportField; label: string; required?: boolea
   { key: "sub_category", label: "Sub-category", example: "A Bud", aliases: ["subcategory", "subtype", "productsubcategory", "subcategoryname", "producttypedetail", "style"] },
   { key: "strain_type", label: "Strain type", example: "Hybrid", aliases: ["straintype", "strainclassification", "classification", "species", "lineage", "indicasativa", "genetics"] },
   { key: "thc_percentage", label: "THC %", example: "24.5", aliases: ["thc", "thcpercent", "thcpercentage", "totalthc", "thcpct", "thccontent", "potency", "thcmax"] },
+  // Exact aliases win before prefix matching, so "THC (mg)" lands here, not on THC %
+  { key: "thc_mg", label: "THC mg", example: "100", aliases: ["thcmg", "mgthc", "totalthcmg", "thcmilligrams", "thcmgperpackage", "thcperpackage", "thcperunit", "mgperpackage", "potencymg", "thcdose"] },
   { key: "price_per_unit", label: "Price", required: true, example: "18.00", aliases: ["price", "wholesaleprice", "unitprice", "priceperunit", "saleprice", "wholesale", "listprice", "pricepercaseunit", "baseprice"] },
   { key: "unit", label: "Unit", required: true, example: "unit", aliases: ["unit", "unitofmeasure", "uom", "sellunit", "unittype", "saleunit", "unitofsale", "sellby"] },
   { key: "stock_qty", label: "Stock", required: true, example: "120", aliases: ["stock", "inventory", "quantity", "qty", "available", "availablequantity", "quantityavailable", "onhand", "inventoryquantity", "stockqty", "availableinventory", "quantityonhand"] },
@@ -209,7 +211,7 @@ export function planRow(values: ImportValues, index: ReturnType<typeof productIn
 
   const base: ProductFields = existing
     ? { ...pickFields(existing) }
-    : { name: "", category: "", sub_category: null, strain_type: "na", thc_percentage: null, description: null, price_per_unit: null, unit: "unit", min_order_qty: null, stock_qty: null, sku: null, container_type: "none", is_active: true };
+    : { name: "", category: "", sub_category: null, strain_type: "na", thc_percentage: null, thc_mg: null, description: null, price_per_unit: null, unit: "unit", min_order_qty: null, stock_qty: null, sku: null, container_type: "none", is_active: true };
   const product: ProductFields = { ...base };
 
   if (name) product.name = name;
@@ -227,10 +229,21 @@ export function planRow(values: ImportValues, index: ReturnType<typeof productIn
   } else if (!existing) return skip("Missing category.");
   if (has("strain_type") && (values.strain_type || !existing)) product.strain_type = readStrain(values.strain_type ?? "");
   if (has("thc_percentage") && values.thc_percentage) {
-    // Edible potency is usually in mg, which isn't a percentage; leave it blank.
-    const thc = /mg/i.test(values.thc_percentage) ? null : readNumber(values.thc_percentage);
-    if (thc === "bad") return skip(`THC “${values.thc_percentage}” isn’t a number.`);
-    product.thc_percentage = thc;
+    // Edible potency in the THC column ("100mg") is milligrams, not a percentage
+    if (/mg/i.test(values.thc_percentage)) {
+      const mg = readNumber(values.thc_percentage.replace(/mg/gi, ""));
+      if (mg === "bad") return skip(`THC “${values.thc_percentage}” isn’t a number.`);
+      if (!(has("thc_mg") && values.thc_mg)) product.thc_mg = mg;
+    } else {
+      const thc = readNumber(values.thc_percentage);
+      if (thc === "bad") return skip(`THC “${values.thc_percentage}” isn’t a number.`);
+      product.thc_percentage = thc;
+    }
+  }
+  if (has("thc_mg") && values.thc_mg) {
+    const mg = readNumber(values.thc_mg.replace(/mg/gi, ""));
+    if (mg === "bad") return skip(`THC mg “${values.thc_mg}” isn’t a number.`);
+    product.thc_mg = mg;
   }
   if (has("price_per_unit") && values.price_per_unit) {
     const price = readNumber(values.price_per_unit);
@@ -263,6 +276,7 @@ export function planRow(values: ImportValues, index: ReturnType<typeof productIn
     const label = IMPORT_FIELDS.find((f) => f.key === field)?.label ?? field;
     if (field === "stock_qty" && product.stock_qty === null) return skip("Missing stock.");
     if (field === "price_per_unit" && product.price_per_unit === null) return skip("Missing price.");
+    if ((field === "thc_percentage" || field === "thc_mg") && message === THC_REQUIRED) return skip("Missing THC (% or mg).");
     return skip(`${label}: ${message}`);
   }
 
@@ -273,14 +287,14 @@ export function planRow(values: ImportValues, index: ReturnType<typeof productIn
 
 function pickFields(p: ExistingProduct): ProductFields {
   return {
-    name: p.name, category: p.category, sub_category: p.sub_category, strain_type: p.strain_type, thc_percentage: p.thc_percentage,
+    name: p.name, category: p.category, sub_category: p.sub_category, strain_type: p.strain_type, thc_percentage: p.thc_percentage, thc_mg: p.thc_mg,
     description: p.description, price_per_unit: p.price_per_unit, unit: p.unit, min_order_qty: p.min_order_qty, stock_qty: p.stock_qty,
     sku: p.sku, container_type: p.container_type, is_active: p.is_active,
   };
 }
 
 export const EXISTING_PRODUCT_COLUMNS =
-  "id, name, sku, image_url, is_archived, category, sub_category, strain_type, thc_percentage, description, price_per_unit, unit, min_order_qty, stock_qty, container_type, is_active";
+  "id, name, sku, image_url, is_archived, category, sub_category, strain_type, thc_percentage, thc_mg, description, price_per_unit, unit, min_order_qty, stock_qty, container_type, is_active";
 
 // ── Files ────────────────────────────────────────────────────────────────────
 

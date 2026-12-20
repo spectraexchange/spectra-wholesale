@@ -228,7 +228,7 @@ function ProductTile({ product: p }: { product: CatalogProduct }) {
         <h2 className="mt-1 font-display text-xl leading-snug group-hover:text-sunset">{p.name}</h2>
         <p className="mt-1 text-[13px] text-ink-soft">{detail}</p>
         <div className="mt-2 min-h-5">
-          <StrainInfo strain={p.strain_type} thc={p.thc_percentage} />
+          <StrainInfo strain={p.strain_type} thc={p.thc_percentage} thcMg={p.thc_mg} />
         </div>
       </Link>
 

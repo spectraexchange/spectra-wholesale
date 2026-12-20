@@ -107,7 +107,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/seller/
                   {[categoryLabel(p.category), subCategoryLabel(p.category, p.sub_category)].filter(Boolean).join(" · ")}
                 </p>
                 <div className="mt-1.5">
-                  <StrainInfo strain={p.strain_type} thc={p.thc_percentage} />
+                  <StrainInfo strain={p.strain_type} thc={p.thc_percentage} thcMg={p.thc_mg} />
                 </div>
                 {/* Price + stock fold under the name on small screens */}
                 <p className="mt-1 text-[13px] sm:hidden">

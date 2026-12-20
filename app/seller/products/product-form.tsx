@@ -99,7 +99,7 @@ export function ProductForm({ product }: { product?: Product }) {
               error={errors.sub_category}
             />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
             <Select
               label="Strain"
               name="strain_type"
@@ -119,7 +119,22 @@ export function ProductForm({ product }: { product?: Product }) {
               placeholder="24.5"
               error={errors.thc_percentage}
             />
+            {/* One of THC % / THC mg is required (lib/product-rules.ts) */}
+            <Field
+              label="THC mg"
+              name="thc_mg"
+              type="number"
+              inputMode="decimal"
+              step="0.1"
+              min="0"
+              defaultValue={product?.thc_mg ?? ""}
+              placeholder="100"
+              error={errors.thc_mg}
+            />
           </div>
+          <p className="-mt-2 text-[13px] text-ink-soft">
+            Fill in THC % or THC mg, or both. Use mg for edibles, tinctures and capsules.
+          </p>
           <TextArea
             label="Description"
             name="description"

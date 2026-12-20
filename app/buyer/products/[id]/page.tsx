@@ -57,7 +57,7 @@ export default async function BuyerProductPage({ params }: PageProps<"/buyer/pro
           </Link>
           <h1 className="mt-2 font-display text-4xl leading-tight font-light tracking-tight sm:text-5xl">{p.name}</h1>
           <div className="mt-4">
-            <StrainInfo strain={p.strain_type} thc={p.thc_percentage} size="lg" />
+            <StrainInfo strain={p.strain_type} thc={p.thc_percentage} thcMg={p.thc_mg} size="lg" />
           </div>
 
           <p className="mt-6">

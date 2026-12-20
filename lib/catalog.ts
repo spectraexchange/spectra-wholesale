@@ -110,6 +110,7 @@ export type Product = {
   sub_category: string | null;
   strain_type: StrainType;
   thc_percentage: number | null;
+  thc_mg: number | null;
   description: string | null;
   price_per_unit: number;
   unit: string;
@@ -141,4 +142,10 @@ export const formatMoney = (value: number) => money.format(value);
 export function formatQty(quantity: number, unit: string) {
   const label = unitLabel(unit);
   return `${quantity} ${label}${quantity === 1 || unit === "ml" ? "" : "s"}`;
+}
+
+// "24.5% THC", "100 mg THC" or "24.5% · 100 mg THC"; null when neither is set.
+export function formatThc(percentage: number | null | undefined, mg: number | null | undefined) {
+  const parts = [percentage != null && `${percentage}%`, mg != null && `${mg} mg`].filter(Boolean);
+  return parts.length ? `${parts.join(" · ")} THC` : null;
 }

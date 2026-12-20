@@ -8,6 +8,7 @@ export type ProductFields = {
   sub_category: string | null;
   strain_type: string;
   thc_percentage: number | null;
+  thc_mg: number | null;
   description: string | null;
   price_per_unit: number | null;
   unit: string;
@@ -17,6 +18,8 @@ export type ProductFields = {
   container_type: string;
   is_active: boolean;
 };
+
+export const THC_REQUIRED = "Fill in THC % or THC mg (or both).";
 
 export function validateProduct(product: ProductFields): Record<string, string> {
   const errors: Record<string, string> = {};
@@ -31,6 +34,14 @@ export function validateProduct(product: ProductFields): Record<string, string> 
   if (!STRAIN_TYPES.some((s) => s.value === product.strain_type)) errors.strain_type = "Choose a strain type.";
   if (product.thc_percentage !== null && (!Number.isFinite(product.thc_percentage) || product.thc_percentage < 0 || product.thc_percentage > 100)) {
     errors.thc_percentage = "Enter a percentage from 0 to 100.";
+  }
+  if (product.thc_mg !== null && (!Number.isFinite(product.thc_mg) || product.thc_mg < 0 || product.thc_mg >= 100_000)) {
+    errors.thc_mg = "Enter milligrams, 0 or more.";
+  }
+  // Every product needs a THC amount: a percentage (flower, concentrates) or mg (edibles)
+  if (product.thc_percentage === null && product.thc_mg === null) {
+    errors.thc_percentage = THC_REQUIRED;
+    errors.thc_mg = THC_REQUIRED;
   }
   if (product.price_per_unit === null || !Number.isFinite(product.price_per_unit) || product.price_per_unit <= 0) {
     errors.price_per_unit = "Enter a price above $0.";

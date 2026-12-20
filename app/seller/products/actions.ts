@@ -53,6 +53,7 @@ export async function saveProduct(_prev: ProductFormState, formData: FormData): 
     sub_category: subCategory,
     strain_type: text("strain_type") || "na",
     thc_percentage: number("thc_percentage"),
+    thc_mg: number("thc_mg"),
     description: text("description") || null,
     price_per_unit: number("price_per_unit"),
     unit: text("unit"),

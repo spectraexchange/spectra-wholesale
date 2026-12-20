@@ -25,8 +25,11 @@ the company's Admin activity.
 First real order (ORD-1017, Outlook Dispensary → Denali fire) worked end to end
 on 2026-10-08, emails included.
 
-All migrations in `supabase/migrations/` through `20261009_vendor_menus.sql`
+All migrations in `supabase/migrations/` through `20261220_thc_mg.sql`
 have been run on the live database.
+Every product saved or imported now needs THC % or THC mg; older
+products without either still sell, but must get one the next time they're
+edited.
 
 `/api/health` runs a tiny database query and reports up/down. Vercel Cron calls
 it daily at 18:00 UTC (`vercel.json`), which also keeps Supabase from seeing the
@@ -72,7 +75,6 @@ arrives: Pro projects don't pause.
 - Admin user rows: last sign-in and whether the invite was ever accepted.
 - A company's orders listed on its admin page.
 
-- "THC per package (mg)" field for edibles (THC % doesn't fit them).
 - Screenshot attachments on support tickets.
 - Vercel Skew Protection (paid setting) so open pages survive deploys; the app
   already reloads once on those errors as a fallback.
