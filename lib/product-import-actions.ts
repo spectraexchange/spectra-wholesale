@@ -5,6 +5,7 @@ import { audit } from "@/lib/audit";
 import { getViewer } from "@/lib/auth";
 import { EXISTING_PRODUCT_COLUMNS, planRow, productIndex, type ExistingProduct, type ImportValues } from "@/lib/product-import";
 import { createServiceClient } from "@/lib/supabase/server";
+import { blockChangesWhenLookOnly } from "@/lib/view-as";
 
 export type ImportResult = {
   row: number;
@@ -21,6 +22,7 @@ const MAX_ROWS_PER_CALL = 50;
 
 // Admins import for any vendor (companyId); vendors import into their own catalog.
 async function targetCompany(companyId: string | null) {
+  await blockChangesWhenLookOnly();
   const viewer = await getViewer();
   if (!viewer) return { error: "Your session ended. Sign in again." } as const;
 

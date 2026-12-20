@@ -6,6 +6,7 @@ import { getViewer, requireSuperAdmin, type Viewer } from "@/lib/auth";
 import { ADMIN_EMAIL, sendEmail, ticketToCustomerEmail, ticketToStaffEmail } from "@/lib/email";
 import { createServiceClient } from "@/lib/supabase/server";
 import { MAX_MESSAGE, TICKET_CATEGORIES, TICKET_STATUSES, categoryName, ticketRef, type Ticket, type TicketStatus } from "@/lib/support";
+import { blockChangesWhenLookOnly } from "@/lib/view-as";
 
 export type SupportFormState = {
   ok?: string;
@@ -40,6 +41,7 @@ function refreshTicket(id: string) {
 
 /** New ticket from a signed-in buyer/vendor, or from the public form (name + email). */
 export async function createTicket(_prev: SupportFormState, formData: FormData): Promise<SupportFormState> {
+  await blockChangesWhenLookOnly();
   // Bots fill every field; people never see this one.
   if (text(formData, "website")) return { received: { ref: null, email: null, href: null } };
 
@@ -123,6 +125,7 @@ export async function createTicket(_prev: SupportFormState, formData: FormData):
 
 /** Buyer/vendor adds to their own ticket; reopens it if it was answered or closed. */
 export async function replyToTicket(_prev: SupportFormState, formData: FormData): Promise<SupportFormState> {
+  await blockChangesWhenLookOnly();
   const viewer = await getViewer();
   if (!viewer) return { error: "Your session ended. Sign in again." };
   const id = text(formData, "ticket_id");

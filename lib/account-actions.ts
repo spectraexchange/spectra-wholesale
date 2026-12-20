@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { formatPhone } from "@/lib/access-requests";
 import { getViewer } from "@/lib/auth";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { blockChangesWhenLookOnly } from "@/lib/view-as";
 
 export type AccountFormState = { ok?: string; error?: string; fieldErrors?: Record<string, string> };
 
@@ -17,6 +18,7 @@ function refresh() {
 }
 
 export async function updateProfile(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
+  await blockChangesWhenLookOnly();
   const viewer = await getViewer();
   if (!viewer) return { error: "Your session ended. Sign in again." };
 
@@ -40,6 +42,7 @@ export async function updateProfile(_prev: AccountFormState, formData: FormData)
 }
 
 export async function updateCompany(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
+  await blockChangesWhenLookOnly();
   const viewer = await getViewer();
   if (!viewer?.company) return { error: "Your session ended. Sign in again." };
   if (!ADMIN_ROLES.includes(viewer.role)) return { error: "Only your company’s admin can change these details." };
@@ -79,6 +82,7 @@ export async function updateCompany(_prev: AccountFormState, formData: FormData)
 }
 
 export async function changePassword(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
+  await blockChangesWhenLookOnly();
   const viewer = await getViewer();
   if (!viewer) return { error: "Your session ended. Sign in again." };
 

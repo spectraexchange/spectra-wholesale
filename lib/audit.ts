@@ -6,6 +6,7 @@ export type AuditAction =
   | "password_reset_sent"
   | "view_as_start"
   | "view_as_end"
+  | "view_as_mode"
   | "subscription_update"
   | "payment_recorded"
   | "payment_deleted"
@@ -38,6 +39,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   password_reset_sent: "Sent a password reset",
   view_as_start: "Started viewing as",
   view_as_end: "Stopped viewing as",
+  view_as_mode: "Switched view as",
   subscription_update: "Updated subscription",
   payment_recorded: "Recorded a payment",
   payment_deleted: "Deleted a payment",

@@ -96,7 +96,7 @@ export default async function AdminCompanyPage({ params }: PageProps<"/admin/com
             </p>
           </Section>
 
-          <Section title="Users" note="Change names, login emails and who's the admin, send a password reset, or view the app as them.">
+          <Section title="Users" note="Change names, login emails and who's the admin, send a password reset, or open their account: Look (nothing can change) or Full access.">
             <ul className="divide-y divide-line border-y border-line">
               {(team ?? []).map((m) => {
                 const [first, ...rest] = (m.full_name ?? "").split(" ");
@@ -137,7 +137,7 @@ export default async function AdminCompanyPage({ params }: PageProps<"/admin/com
                     </a>
                   </>
                 )}
-                <span className="text-ink-soft"> &middot; to add or edit one product, use View as on a user above.</span>
+                <span className="text-ink-soft"> &middot; to add or edit one product, use Full access on a user above.</span>
               </p>
               {products?.length ? (
                 <ul className="divide-y divide-line border-y border-line">
@@ -177,7 +177,9 @@ export default async function AdminCompanyPage({ params }: PageProps<"/admin/com
                       ? formatMoney(Number(d.amount))
                       : a.action === "subscription_update"
                         ? `${SUBSCRIPTION_STATUSES[d.status as keyof typeof SUBSCRIPTION_STATUSES]?.label ?? d.status}${d.monthly_price != null ? ` · ${formatMoney(Number(d.monthly_price))}/mo` : ""}`
-                        : a.action === "view_as_end" && typeof d.minutes === "number"
+                        : (a.action === "view_as_start" || a.action === "view_as_mode") && typeof d.mode === "string"
+                          ? `${who} · ${d.mode}`
+                          : a.action === "view_as_end" && typeof d.minutes === "number"
                           ? `${who} · ${d.minutes} min`
                           : a.action === "products_import"
                             ? `${d.created} new, ${d.updated} updated${Number(d.skipped) ? `, ${d.skipped} skipped` : ""}`

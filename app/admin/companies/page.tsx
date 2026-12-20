@@ -20,11 +20,13 @@ export default async function AdminCompaniesPage({ searchParams }: PageProps<"/a
   const params = await searchParams;
   const view: View = params.type === "buyer" || params.type === "seller" || params.type === "paused" ? params.type : "all";
   const q = typeof params.q === "string" ? params.q.trim().toLowerCase() : "";
+  // Phone searches ignore formatting: "907 555 1234" finds "(907) 555-1234"
+  const qDigits = q.replace(/\D/g, "");
 
   const service = createServiceClient();
   const [{ data: companies }, { data: profiles }, { data: products }, { data: orders }] = await Promise.all([
-    service.from("companies").select("id, name, type, city, license_number, is_active, created_at").order("name"),
-    service.from("profiles").select("company_id"),
+    service.from("companies").select("id, name, type, city, license_number, email, phone, is_active, created_at").order("name"),
+    service.from("profiles").select("company_id, full_name, email, phone"),
     service.from("products").select("seller_company_id").eq("is_archived", false),
     service.from("orders").select("buyer_company_id, seller_company_id, total, status"),
   ]);
@@ -52,11 +54,25 @@ export default async function AdminCompaniesPage({ searchParams }: PageProps<"/a
     seller: all.filter((c) => c.type === "seller").length,
     paused: all.filter((c) => !c.is_active).length,
   };
-  const rows = all.filter(
-    (c) =>
-      (view === "all" || (view === "paused" ? !c.is_active : c.type === view)) &&
-      (!q || `${c.name} ${c.city ?? ""} ${c.license_number ?? ""}`.toLowerCase().includes(q)),
-  );
+  // A caller may give their own name, email or phone instead of the business name, so the
+  // search also covers each company's users and its contact details.
+  const phoneMatch = (phone: string | null) => qDigits.length >= 4 && (phone ?? "").replace(/\D/g, "").includes(qDigits);
+  const textMatch = (...values: (string | null)[]) => values.some((v) => v?.toLowerCase().includes(q));
+  const peopleByCompany = new Map<string, { full_name: string | null; email: string | null; phone: string | null }[]>();
+  for (const p of profiles ?? []) {
+    if (!p.company_id) continue;
+    peopleByCompany.set(p.company_id, [...(peopleByCompany.get(p.company_id) ?? []), p]);
+  }
+  // Which user matched, shown under the company so it's clear why it's listed
+  const matchedPerson = new Map<string, string>();
+  const matches = (c: (typeof all)[number]) => {
+    if (!q) return true;
+    if (textMatch(c.name, c.city, c.license_number, c.email) || phoneMatch(c.phone)) return true;
+    const person = (peopleByCompany.get(c.id) ?? []).find((p) => textMatch(p.full_name, p.email) || phoneMatch(p.phone));
+    if (person) matchedPerson.set(c.id, [person.full_name, person.email].filter(Boolean).join(" · "));
+    return Boolean(person);
+  };
+  const rows = all.filter((c) => (view === "all" || (view === "paused" ? !c.is_active : c.type === view)) && matches(c));
 
   return (
     <>
@@ -75,8 +91,8 @@ export default async function AdminCompaniesPage({ searchParams }: PageProps<"/a
             name="q"
             type="search"
             defaultValue={q}
-            placeholder="Name, city or license #"
-            className="w-full rounded-[3px] border border-line bg-field px-3.5 py-2.5 text-[15px] placeholder:text-ink-soft/60 focus:border-sunset focus:outline-none sm:w-72"
+            placeholder="Business, person, email, phone, license #"
+            className="w-full rounded-[3px] border border-line bg-field px-3.5 py-2.5 text-[15px] placeholder:text-ink-soft/60 focus:border-sunset focus:outline-none sm:w-80"
           />
         </form>
       </div>
@@ -119,6 +135,9 @@ export default async function AdminCompaniesPage({ searchParams }: PageProps<"/a
                       {c.city && <> &middot; {c.city}</>}
                       {c.license_number && <span className="font-mono"> &middot; #{c.license_number}</span>}
                     </span>
+                    {matchedPerson.has(c.id) && (
+                      <span className="block truncate text-[13px] text-ink">Matched user: {matchedPerson.get(c.id)}</span>
+                    )}
                   </span>
                   <span className="hidden text-right text-[13px] text-ink-soft sm:block">
                     {users.get(c.id) ?? 0} {users.get(c.id) === 1 ? "user" : "users"}

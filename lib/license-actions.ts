@@ -6,6 +6,7 @@ import { ALLOWED_DOC_EXTENSIONS, LICENSE_BUCKET, LICENSE_DOCS, type LicenseDocKe
 import { getViewer } from "@/lib/auth";
 import { ADMIN_EMAIL, licenseUpdatedEmail, sendEmail } from "@/lib/email";
 import { createServiceClient } from "@/lib/supabase/server";
+import { blockChangesWhenLookOnly } from "@/lib/view-as";
 
 // Licenses renew every year, so any user of an approved company can replace
 // their documents from Account. Old files stay in storage as a record.
@@ -13,6 +14,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 const slug = (doc: LicenseDocKey) => (doc === "mj_license_path" ? "mj" : "biz");
 
 async function activeCompany() {
+  await blockChangesWhenLookOnly();
   const viewer = await getViewer();
   if (!viewer?.company) return { error: "Your session ended. Sign in again." } as const;
   if (!viewer.company.is_active || !viewer.company.is_approved) return { error: "This account is paused. Contact Spectra." } as const;

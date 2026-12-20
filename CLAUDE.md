@@ -44,6 +44,10 @@ internal dashboards. New UI should feel like it belongs next to that sign-in pan
 - Admin/server data that crosses companies uses `createServiceClient()`; role checks via `lib/auth.ts`.
 - `requireBuyer()` / `requireSeller()` send users of paused companies (`is_active = false`) to `/paused`;
   the buyer catalog and checkout also exclude paused vendors. Admins pause/reactivate in `/admin/companies/[id]`.
+- Admin **Look / Full access** (`lib/view-as.ts`): Look signs the admin in as the customer with every
+  change blocked by `blockChangesWhenLookOnly()`. It runs inside `requireBuyer()`/`requireSeller()`;
+  any new server action that changes data without those (it uses `getViewer()` or the auth client
+  directly) must call it first, or look-only mode won't stop it.
 - Vendor pages/actions call `requireSeller()` and filter every query by `company.id`
   (`.eq("seller_company_id", company.id)`), since the service client bypasses RLS.
 - Product vocabulary (categories, types, units, containers) lives in `lib/catalog.ts` and must

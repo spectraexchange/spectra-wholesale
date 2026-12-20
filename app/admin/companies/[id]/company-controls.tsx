@@ -142,16 +142,26 @@ export function UserRow({ user, lastSeen }: { user: UserFields; lastSeen: string
           >
             Send reset
           </button>
+          {/* Look: see their account with every change blocked. Full access: act as them. */}
+          <button
+            type="button"
+            disabled={pending}
+            title={`See the app as ${name} sees it. Nothing can be changed.`}
+            onClick={() => startPending(async () => setResult(await startViewAs(user.id, "look")))}
+            className={`${SMALL_BUTTON} border-teal hover:bg-teal/15`}
+          >
+            Look
+          </button>
           <button
             type="button"
             disabled={pending}
             onClick={() => {
-              if (confirm(`View the app as ${name}? You'll be signed in as them until you click Exit.`))
-                startPending(async () => setResult(await startViewAs(user.id)));
+              if (confirm(`Sign in as ${name} with full access? Anything you do (orders, products, settings) is done as them until you click Exit.`))
+                startPending(async () => setResult(await startViewAs(user.id, "act")));
             }}
             className={`${SMALL_BUTTON} border-amber hover:bg-amber/15`}
           >
-            View as
+            Full access
           </button>
         </div>
       </div>

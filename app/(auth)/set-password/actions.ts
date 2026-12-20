@@ -2,10 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { blockChangesWhenLookOnly } from "@/lib/view-as";
 
 export type SetPasswordState = { error?: string };
 
 export async function setPassword(_prev: SetPasswordState, formData: FormData): Promise<SetPasswordState> {
+  await blockChangesWhenLookOnly();
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
 

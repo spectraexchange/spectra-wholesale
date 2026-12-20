@@ -9,7 +9,7 @@ import { homeFor, requireSuperAdmin } from "@/lib/auth";
 import { PAYMENT_METHODS, SUBSCRIPTION_STATUSES, type SubscriptionStatus } from "@/lib/billing";
 import { passwordResetEmail, sendEmail } from "@/lib/email";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
-import { setViewAsCookie } from "@/lib/view-as";
+import { setViewAsCookie, type ViewAsMode } from "@/lib/view-as";
 
 export type AdminFormState = { ok?: string; error?: string; fieldErrors?: Record<string, string> };
 
@@ -141,7 +141,8 @@ export async function sendPasswordReset(userId: string): Promise<AdminFormState>
 }
 
 // Signs this browser in as the user. The signed cookie lets /auth/exit-view-as switch back.
-export async function startViewAs(userId: string): Promise<AdminFormState> {
+// "look" blocks every change (see blockChangesWhenLookOnly); "act" is full access.
+export async function startViewAs(userId: string, mode: ViewAsMode = "look"): Promise<AdminFormState> {
   const admin = await requireSuperAdmin();
   const service = createServiceClient();
   const { data: user } = await service
@@ -156,7 +157,7 @@ export async function startViewAs(userId: string): Promise<AdminFormState> {
   const { data: link } = await service.auth.admin.generateLink({ type: "magiclink", email: user.email });
   if (!link?.properties?.hashed_token) return { error: "Couldn’t start the session." };
 
-  await audit({ adminId: admin.id, action: "view_as_start", companyId: user.company_id, userId, details: { name: user.full_name } });
+  await audit({ adminId: admin.id, action: "view_as_start", companyId: user.company_id, userId, details: { name: user.full_name, mode: mode === "look" ? "look only" : "full access" } });
 
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ token_hash: link.properties.hashed_token, type: "magiclink" });
@@ -169,6 +170,7 @@ export async function startViewAs(userId: string): Promise<AdminFormState> {
     companyName: company?.name ?? "",
     companyId: user.company_id,
     startedAt: Date.now(),
+    mode: mode === "act" ? "act" : "look",
   });
   redirect(homeFor(user.role));
 }

@@ -2,7 +2,7 @@
 
 Where the project stands, what's queued, and decisions already made. Kept in the
 repo so it's the same on every computer. Update it when something ships or a
-plan changes. Last updated 2026-10-26.
+plan changes. Last updated 2026-12-20.
 
 ## Status
 
@@ -12,8 +12,15 @@ Supabase Pro (Postgres, Auth, Storage). Email through Resend.
 Built so far: request access → admin approval → invite; vendor products
 (single + spreadsheet import), buyer catalog / cart / checkout, orders with
 stock that can't oversell (`place_order` locks rows), invoices, account
-settings + license renewals, vendor logos and storefronts, admin (companies,
-billing, View as, audit log), error log, support tickets.
+settings + license renewals, vendor logos and storefronts (with vendor contact
+details for buyers), admin (companies, billing, audit log), error log, support
+tickets.
+
+Phone support: admin → Companies searches business, person, email, phone and
+license #. Each user has **Look** (signed in as them, every change blocked:
+the default for support calls) and **Full access** (acts as them); the banner
+switches between the two, sessions end after 2 hours, and both are logged in
+the company's Admin activity.
 
 First real order (ORD-1017, Outlook Dispensary → Denali fire) worked end to end
 on 2026-10-08, emails included.
@@ -61,6 +68,9 @@ arrives: Pro projects don't pause.
    `lib/product-import.ts`.
 
 ## Ideas offered, not requested yet
+
+- Admin user rows: last sign-in and whether the invite was ever accepted.
+- A company's orders listed on its admin page.
 
 - "THC per package (mg)" field for edibles (THC % doesn't fit them).
 - Screenshot attachments on support tickets.

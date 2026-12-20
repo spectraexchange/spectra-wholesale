@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { blockChangesWhenLookOnly } from "@/lib/view-as";
 
 // Role and company reads go through the service client: the regular client's RLS
 // can't see other rows reliably for super_admin in server contexts.
@@ -49,6 +50,8 @@ export async function requireSuperAdmin() {
 
 // Vendors always act on behalf of their own company; every seller query filters by it.
 export async function requireSeller() {
+  // Admin "view as" in look-only mode: pages render, changes are stopped here
+  await blockChangesWhenLookOnly();
   const viewer = await getViewer();
   if (!viewer) redirect("/login");
   if (!["seller", "seller_admin"].includes(viewer.role)) redirect(homeFor(viewer.role));
@@ -60,6 +63,8 @@ export async function requireSeller() {
 
 // Buyers act for their own company; carts are per user, orders per company.
 export async function requireBuyer() {
+  // Admin "view as" in look-only mode: pages render, changes are stopped here
+  await blockChangesWhenLookOnly();
   const viewer = await getViewer();
   if (!viewer) redirect("/login");
   if (!["buyer", "buyer_admin"].includes(viewer.role)) redirect(homeFor(viewer.role));
